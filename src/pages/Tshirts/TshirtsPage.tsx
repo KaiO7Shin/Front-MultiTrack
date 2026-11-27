@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useEffect, useMemo, useState } from "react";
 import { Shirt } from "lucide-react";
 import { fetchCoursesDetailed } from "@/services/courses";
@@ -35,6 +36,7 @@ export function TshirtsPage() {
         const mappedCourses = courseList.map((c) => ({
           id: c.id,
           name: c.name,
+          distanceKm: c.distanceKm,
         }));
         setCourses(mappedCourses);
 
@@ -121,7 +123,7 @@ export function TshirtsPage() {
               <option value="all">Toutes les courses</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {formatCourseOptionLabel(c.name, c.distanceKm)}
                 </option>
               ))}
             </select>

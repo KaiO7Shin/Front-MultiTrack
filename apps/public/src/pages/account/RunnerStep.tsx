@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useState, type ChangeEvent } from "react";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { Check, Field, WizardActions } from "../../components/form";
@@ -175,7 +176,7 @@ export function RunnerStep({
                     {loading ? "Chargement des courses…" : "Choisir une course"}
                   </option>
                   {courses.map((course) => (
-                    <option key={course.id} value={course.id}>{course.libelle}</option>
+                    <option key={course.id} value={course.id}>{formatCourseOptionLabel(course.libelle, course.distance)}</option>
                   ))}
                 </select>
               </Field>

@@ -1,5 +1,6 @@
 export const API = {
   publicEvent: "/api/public/event",
+  publicClassement: (courseId: number) => `/api/public/courses/${courseId}/classement`,
   publicParametres: "/api/public/parametres",
   publicInscrits: "/api/public/inscrits",
   publicRaces: "/api/public/races",

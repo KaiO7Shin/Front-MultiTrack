@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { toErrorMessage } from "@multitrack/api-client";
 import { useEffect, useMemo, useState } from "react";
 import { Field } from "../components/form";
@@ -81,7 +82,7 @@ export function InscritsPage() {
               >
                 <option value="">Choisir une course</option>
                 {courses.map((course) => (
-                  <option key={course.id} value={course.id}>{course.libelle}</option>
+                  <option key={course.id} value={course.id}>{formatCourseOptionLabel(course.libelle, course.distance)}</option>
                 ))}
               </select>
             </Field>

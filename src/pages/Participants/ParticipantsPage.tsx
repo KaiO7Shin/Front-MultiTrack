@@ -28,7 +28,7 @@ import {
   type ParticipantSortKey,
 } from "./participantTableSort";
 
-type UICourse = { id: number; label: string };
+type UICourse = { id: number; label: string; distanceKm?: number };
 type UICategory = { id: number; alias: string };
 
 function scrollToParticipantForm() {
@@ -107,7 +107,7 @@ export function ParticipantsPage() {
           fetchGenres(),
         ]);
         if (!mounted) return;
-        setCourses(courseList.map((c) => ({ id: c.id, label: c.name })));
+        setCourses(courseList.map((c) => ({ id: c.id, label: c.name, distanceKm: c.distanceKm })));
         setCategories(catList);
         setGenres(genreList);
       } catch {

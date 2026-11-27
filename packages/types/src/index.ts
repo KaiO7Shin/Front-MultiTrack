@@ -194,3 +194,11 @@ export {
   type InscriptionStatusTone,
 } from "./inscriptionStatus";
 
+
+const courseDistanceFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 20 });
+
+export function formatCourseOptionLabel(name: string, distance?: number | null): string {
+  return typeof distance === "number" && Number.isFinite(distance)
+    ? `${name} - ${courseDistanceFormat.format(distance)} km`
+    : name;
+}

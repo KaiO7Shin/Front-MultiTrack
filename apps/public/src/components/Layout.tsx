@@ -71,6 +71,9 @@ export function SiteHeader() {
             {flags?.pubInscrits && (
               <NavLink to="/inscrits" onClick={() => setMenuOpen(false)}>Inscrits</NavLink>
             )}
+            {flags?.pubResultat === true && (
+              <NavLink to="/resultats" onClick={() => setMenuOpen(false)}>Résultats</NavLink>
+            )}
             <NavLink to="/a-propos" onClick={() => setMenuOpen(false)}>À propos</NavLink>
             <NavLink to="/contact" onClick={() => setMenuOpen(false)}>Contact</NavLink>
             {authenticated && (

@@ -10,6 +10,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { CoursesPage } from "./pages/CoursesPage";
 import { HomePage } from "./pages/HomePage";
+import { ResultsPage } from "./pages/ResultsPage";
 import { InscritsPage } from "./pages/InscritsPage";
 import { AboutPage, ContactPage } from "./pages/InfoPages";
 import { PrivacyPolicyPage, TermsOfUsePage } from "./pages/LegalPages";
@@ -27,6 +28,7 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/courses" element={<CoursesPage />} />
       <Route path="/inscrits" element={<InscritsPage />} />
+      <Route path="/resultats" element={<ResultsPage />} />
       <Route path="/categories" element={<CategoriesPage />} />
       <Route path="/a-propos" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />

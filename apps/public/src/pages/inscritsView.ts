@@ -13,12 +13,17 @@ export function filterInscrits(rows: PublicInscrit[], query: string) {
   );
 }
 
-export function pageOf(rows: PublicInscrit[], page: number, pageSize: PageSizeOption) {
+export function pageOf<T>(
+  rows: T[],
+  page: number,
+  pageSize: PageSizeOption,
+  labels = { singular: "inscrit", plural: "inscrits" },
+) {
   if (rows.length === 0) {
-    return { page: 1, pages: 1, slice: rows, label: "0 inscrit" };
+    return { page: 1, pages: 1, slice: rows, label: `0 ${labels.singular}` };
   }
   if (pageSize === "all") {
-    const label = `${rows.length} inscrit${rows.length > 1 ? "s" : ""}`;
+    const label = `${rows.length} ${rows.length > 1 ? labels.plural : labels.singular}`;
     return { page: 1, pages: 1, slice: rows, label };
   }
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
