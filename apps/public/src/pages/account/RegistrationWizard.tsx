@@ -214,7 +214,7 @@ export function RegistrationWizard({
         note="Pensez à vérifier vos spams si vous ne recevez pas notre e-mail."
         confirmLabel="Compris"
         showCancel={false}
-        icon={<img src="/check.svg" alt="" width={28} height={28} />}
+        icon={<img src="/icons/check.svg" alt="" width={28} height={28} />}
         onCancel={acknowledgeSuccess}
         onConfirm={acknowledgeSuccess}
       />

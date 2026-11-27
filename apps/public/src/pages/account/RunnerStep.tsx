@@ -292,7 +292,7 @@ export function RunnerStep({
         showCancel={false}
         icon={
           <img
-            src="/bouton-dinformation.svg"
+            src="/icons/bouton-dinformation.svg"
             alt=""
             width={28}
             height={28}

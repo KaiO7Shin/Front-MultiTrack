@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { FacebookBrowserNotice } from "./components/FacebookBrowserNotice";
 import { SiteFooter, SiteHeader, ThemeSwitcher } from "./components/Layout";
@@ -44,6 +45,14 @@ function AppRoutes() {
 
 function PublicShell() {
   const { theme, toggleTheme } = useTheme();
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+
+  useEffect(() => {
+    const update = () => setShowScrollToTop(window.scrollY > 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   return (
     <div className="public-app">
@@ -54,6 +63,23 @@ function PublicShell() {
       </main>
       <SiteFooter />
       <ThemeSwitcher theme={theme} onToggle={toggleTheme} />
+      {showScrollToTop && (
+        <button
+          type="button"
+          className="theme-switcher scroll-to-top"
+          aria-label="Revenir en haut de la page"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            })
+          }
+        >
+          <span aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

@@ -122,7 +122,7 @@ export function OrganizerParticipantsTracking({
             disabled={filtered.length === 0}
             className="btn-secondary px-3 py-2 text-sm disabled:opacity-40"
           >
-            <img src="/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
+            <img src="/icons/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
             Exporter
           </button>
         </div>

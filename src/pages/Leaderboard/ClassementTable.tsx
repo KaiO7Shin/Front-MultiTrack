@@ -81,7 +81,7 @@ export function ClassementTable({ rows }: { rows: ClassementLigne[] }) {
                       className="group/link relative inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-[#8c9962]/10"
                       aria-label={`Ouvrir le dossier de ${name}`}
                     >
-                      <img src="/lien-externe.svg" alt="" className="h-4 w-4" />
+                      <img src="/icons/lien-externe.svg" alt="" className="h-4 w-4" />
                       <span
                         aria-hidden
                         className="pointer-events-none absolute right-full top-1/2 z-10 mr-1 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-[11px] font-medium text-white shadow-sm group-hover/link:block group-focus-visible/link:block"

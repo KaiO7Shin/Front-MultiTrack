@@ -218,7 +218,7 @@ export function InscriptionDetailPage() {
           className="inline-flex items-center mb-3 hover:opacity-80"
           aria-label="Retour"
         >
-          <img src="/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
+          <img src="/icons/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
         </Link>
         <Alert variant="error" role="alert">
           {error ?? "Inscription introuvable."}
@@ -259,7 +259,7 @@ export function InscriptionDetailPage() {
             className="inline-flex items-center hover:opacity-80"
             aria-label="Retour"
           >
-            <img src="/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
+            <img src="/icons/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
           </Link>
           <span
             className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${statusBadgeClass(inscription.statut)}`}

@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { assetFileNames } from "../../vite.asset-file-names";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -11,6 +12,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    assetsInlineLimit: 0,
+    rollupOptions: { output: { assetFileNames } },
   },
   resolve: {
     alias: {

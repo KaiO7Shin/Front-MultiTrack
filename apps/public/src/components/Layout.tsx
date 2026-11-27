@@ -49,7 +49,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-shell header-inner">
         <Link className="brand-link" to="/" aria-label="Accueil TBB" onClick={() => setMenuOpen(false)}>
-          <img className="brand-logo" src="/multitrack.svg" alt="MultiTrack" />
+          <img className="brand-logo" src="/icons/multitrack.svg" alt="MultiTrack" />
           <span className="brand-event">TBB · Trail Bike Beer</span>
         </Link>
         <button
@@ -121,7 +121,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-shell footer-inner">
         <div className="footer-brand">
-          <img className="footer-logo" src="/multitrack.svg" alt="MultiTrack" />
+          <img className="footer-logo" src="/icons/multitrack.svg" alt="MultiTrack" />
           <span className="footer-tagline">Plus loin ensemble</span>
         </div>
         <nav className="footer-legal" aria-label="Informations légales">
