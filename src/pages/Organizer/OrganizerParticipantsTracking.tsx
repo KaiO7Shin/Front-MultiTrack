@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react";
@@ -15,7 +16,7 @@ import {
 } from "@/pages/Participants/participantStatus";
 import { exportParticipantsPdf } from "@/pages/Participants/participantsPdf";
 
-type UICourse = { id: number; label: string };
+type UICourse = { id: number; label: string; distanceKm?: number };
 
 type OrganizerParticipantsTrackingProps = {
   refreshKey?: number;
@@ -46,7 +47,7 @@ export function OrganizerParticipantsTracking({
         fetchCoursesDetailed(),
         fetchAllParticipants(),
       ]);
-      setCourses(courseList.map((c) => ({ id: c.id, label: c.name })));
+      setCourses(courseList.map((c) => ({ id: c.id, label: c.name, distanceKm: c.distanceKm })));
       setParticipants(rows);
     } catch {
       setParticipants([]);
@@ -122,7 +123,7 @@ export function OrganizerParticipantsTracking({
             disabled={filtered.length === 0}
             className="btn-secondary px-3 py-2 text-sm disabled:opacity-40"
           >
-            <img src="/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
+            <img src="/icons/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
             Exporter
           </button>
         </div>
@@ -173,7 +174,7 @@ export function OrganizerParticipantsTracking({
                 <option value="all">Toutes les courses</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.label}
+                    {formatCourseOptionLabel(c.label, c.distanceKm)}
                   </option>
                 ))}
               </select>

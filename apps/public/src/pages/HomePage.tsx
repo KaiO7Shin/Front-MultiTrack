@@ -49,8 +49,8 @@ export function HomePage() {
     <>
       <section className="hero">
         <div className={`hero-visual${showAltHero ? " is-alt" : ""}`} aria-hidden="true">
-          <img className="hero-photo hero-photo-trail" src="/hero-trail.png" alt="" />
-          <img className="hero-photo hero-photo-vtt" src="/hero-vtt.png" alt="" />
+          <img className="hero-photo hero-photo-trail" src="/img/hero-trail.png" alt="" />
+          <img className="hero-photo hero-photo-vtt" src="/img/hero-vtt.png" alt="" />
         </div>
         <div className="site-shell hero-inner">
           <div className="hero-content">

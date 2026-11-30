@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { Search } from "lucide-react";
 import { FormField, selectClassName } from "@/components/ui/form-field";
 import type { GenreOption } from "@/services/genres";
@@ -8,7 +9,7 @@ import {
   type ParticipantListSource,
 } from "./participantListSource";
 
-type UICourse = { id: number; label: string };
+type UICourse = { id: number; label: string; distanceKm?: number };
 type UICategory = { id: number; alias: string };
 
 export type ParticipantListFiltersProps = {
@@ -103,7 +104,7 @@ export function ParticipantListFilters({
             <option value="all">Toutes les courses</option>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label}
+                {formatCourseOptionLabel(c.label, c.distanceKm)}
               </option>
             ))}
           </select>

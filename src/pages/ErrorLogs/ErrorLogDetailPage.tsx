@@ -57,7 +57,7 @@ export function ErrorLogDetailPage() {
           className="inline-flex items-center hover:opacity-80"
           aria-label="Retour"
         >
-          <img src="/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
+          <img src="/icons/bouton-retour.svg" alt="" className="h-8 w-8" aria-hidden />
         </Link>
       </div>
 

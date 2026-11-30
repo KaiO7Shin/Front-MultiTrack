@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useEffect, useMemo, useState } from "react";
 import { Shirt } from "lucide-react";
 import { fetchCoursesDetailed } from "@/services/courses";
@@ -35,6 +36,7 @@ export function TshirtsPage() {
         const mappedCourses = courseList.map((c) => ({
           id: c.id,
           name: c.name,
+          distanceKm: c.distanceKm,
         }));
         setCourses(mappedCourses);
 
@@ -92,7 +94,7 @@ export function TshirtsPage() {
             disabled={loading || visible.courses.length === 0}
             className="btn-secondary px-4 py-2 text-sm disabled:opacity-40"
           >
-            <img src="/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
+            <img src="/icons/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
             Exporter
           </button>
         </div>
@@ -121,7 +123,7 @@ export function TshirtsPage() {
               <option value="all">Toutes les courses</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {formatCourseOptionLabel(c.name, c.distanceKm)}
                 </option>
               ))}
             </select>

@@ -14,13 +14,13 @@ export const PAYMENT = {
   MVola: {
     number: "038 17 664 91",
     recipient: "Sylvio Kevin",
-    logo: "/mvola.svg",
+    logo: "/icons/mvola.svg",
     alt: "MVola",
   },
   "Orange Money": {
     number: "037 79 161 59",
     recipient: "Syvio Kevin",
-    logo: "/orange-money.svg",
+    logo: "/icons/orange-money.svg",
     alt: "Orange Money",
   },
 } as const satisfies Record<PaymentMethod, { number: string; recipient: string; logo: string; alt: string }>;

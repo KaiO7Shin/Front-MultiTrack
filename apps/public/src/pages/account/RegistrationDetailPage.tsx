@@ -67,7 +67,7 @@ export function RegistrationDetailPage() {
             className="button button-outline"
             onClick={() => exportRegistrationPdf(registration)}
           >
-            <img src="/pdf.svg" alt="" className="button-icon" aria-hidden />
+            <img src="/icons/pdf.svg" alt="" className="button-icon" aria-hidden />
             Exporter
           </button>
         </div>

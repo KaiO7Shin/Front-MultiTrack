@@ -2,8 +2,9 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Field } from "../../components/form";
 import { PhoneField } from "../../components/PhoneField";
 import { needsPartnerTShirt } from "../../lib/duoCourses";
-import { isMinor, validateIdentityFile, validateMedicalFile, validateParentalFile, validateRegistrationEdit } from "../../lib/participant";
+import { isMinor, validateRegistrationEdit } from "../../lib/participant";
 import { formatAmount } from "../../lib/utils";
+import { useRegistrationFileValidation } from "../../hooks/useRegistrationFileValidation";
 import { useCourses } from "../../hooks/useCourses";
 import { updateRegistration, validatePayment } from "../../services/registrationService";
 import {
@@ -45,40 +46,26 @@ export function RegistrationEditModal({
   );
   const [emergencyContactName, setEmergencyContactName] = useState(runner.emergencyContactName);
   const [emergencyContactPhone, setEmergencyContactPhone] = useState(runner.emergencyContactPhone);
-  const [fileError, setFileError] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const minor = isMinor(birthDate);
   const selectedCourse = courses.find((course) => course.id === courseId);
   const amount = selectedCourse?.tarif ?? registration.totalAmount;
-  const formError = error || coursesError || "";
+  const { error: fileError, pending: checkingFiles } = useRegistrationFileValidation(
+    identityFile, medicalFile, minor ? parentalFile : null,
+  );
+  const formError = fileError || error || coursesError || "";
 
-  function chooseFile(
-    event: ChangeEvent<HTMLInputElement>,
-    validate: (file: File) => string | null,
-    assign: (file: File | null) => void,
-  ) {
-    const file = event.target.files?.[0] ?? null;
-    if (!file) {
-      assign(null);
-      return;
-    }
-    const chosenError = validate(file);
-    if (chosenError) {
-      event.target.value = "";
-      setFileError(chosenError);
-      setError(chosenError);
-      assign(null);
-      return;
-    }
-    setFileError("");
+  function chooseFile(event: ChangeEvent<HTMLInputElement>, assign: (file: File) => void) {
+    const file = event.target.files?.[0];
+    if (!file) return;
     setError("");
     assign(file);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || checkingFiles || fileError) return;
     const input = {
       courseId,
       lastName,
@@ -95,8 +82,7 @@ export function RegistrationEditModal({
       emergencyContactPhone,
     };
     const clientError = validateRegistrationEdit(input)
-      ?? validatePayment({ method: paymentMethod, reference: paymentReference })
-      ?? fileError;
+      ?? validatePayment({ method: paymentMethod, reference: paymentReference });
     if (clientError) {
       setError(clientError);
       return;
@@ -192,9 +178,9 @@ export function RegistrationEditModal({
               identityState={registration.documentStates?.identite}
               medicalState={registration.documentStates?.certificat}
               parentalState={registration.documentStates?.autorisation}
-              onIdentity={(event) => chooseFile(event, validateIdentityFile, setIdentityFile)}
-              onMedical={(event) => chooseFile(event, validateMedicalFile, setMedicalFile)}
-              onParental={(event) => chooseFile(event, validateParentalFile, setParentalFile)}
+              onIdentity={(event) => chooseFile(event, setIdentityFile)}
+              onMedical={(event) => chooseFile(event, setMedicalFile)}
+              onParental={(event) => chooseFile(event, setParentalFile)}
             />
             <div className="two-columns">
               <Field label="Moyen de paiement *">
@@ -240,7 +226,7 @@ export function RegistrationEditModal({
           </div>
           <div className="registration-edit-actions">
             <button type="button" className="button button-outline" onClick={onClose} disabled={saving}>Annuler</button>
-            <button type="submit" className="button button-dark" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
+            <button type="submit" className="button button-dark" disabled={saving || checkingFiles || Boolean(fileError)}>{saving ? "Enregistrement…" : "Enregistrer"}</button>
           </div>
         </form>
       </section>

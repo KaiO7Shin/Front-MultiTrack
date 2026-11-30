@@ -137,7 +137,7 @@ export function StatutHistoryButton({
       title={label}
       aria-label={label}
     >
-      <img src="/archiver.svg" alt="" className="h-5 w-5" aria-hidden />
+      <img src="/icons/archiver.svg" alt="" className="h-5 w-5" aria-hidden />
       <span>{label}</span>
     </button>
   );

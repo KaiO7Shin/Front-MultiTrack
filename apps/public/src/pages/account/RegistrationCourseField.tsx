@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import type { CourseListItem } from "@multitrack/types";
 import { Field } from "../../components/form";
 import { formatAmount } from "../../lib/utils";
@@ -43,7 +44,7 @@ export function RegistrationCourseField({
             <option value={fallbackId}>{fallbackLabel}</option>
           )}
           {courses.map((course) => (
-            <option key={course.id} value={course.id}>{course.libelle}</option>
+            <option key={course.id} value={course.id}>{formatCourseOptionLabel(course.libelle, course.distance)}</option>
           ))}
         </select>
       </Field>

@@ -4,6 +4,7 @@ import type { RenderResponse } from "@multitrack/types";
 export type PublicFlags = {
   finInscription: boolean;
   pubInscrits: boolean;
+  pubResultat: boolean;
 };
 
 export type PublicInscrit = {
@@ -16,19 +17,35 @@ export type PublicInscrit = {
 };
 
 let flagsCache: PublicFlags | undefined;
+const flagEvents = new EventTarget();
 let flagsRequest: Promise<PublicFlags> | undefined;
 
 const inscritsCache = new Map<number, PublicInscrit[]>();
 const inscritsRequests = new Map<number, Promise<PublicInscrit[]>>();
 
-export function loadPublicFlags(): Promise<PublicFlags> {
-  if (flagsCache) return Promise.resolve(flagsCache);
-  flagsRequest ??= apiRequest<RenderResponse<PublicFlags>>(API.publicParametres)
+function publishFlags(flags: PublicFlags) {
+  flagsCache = flags;
+  flagEvents.dispatchEvent(new CustomEvent("flags", { detail: flags }));
+}
+
+export function onPublicFlagsChange(listener: (flags: PublicFlags) => void) {
+  const handleChange = (event: Event) => listener((event as CustomEvent<PublicFlags>).detail);
+  flagEvents.addEventListener("flags", handleChange);
+  return () => flagEvents.removeEventListener("flags", handleChange);
+}
+
+export function hidePublicResults() {
+  if (flagsCache?.pubResultat) publishFlags({ ...flagsCache, pubResultat: false });
+}
+
+export function loadPublicFlags(refresh = false): Promise<PublicFlags> {
+  if (!refresh && flagsCache) return Promise.resolve(flagsCache);
+  flagsRequest ??= apiRequest<RenderResponse<PublicFlags>>(API.publicParametres, { cache: "no-store" })
     .then((payload) => {
       if (!payload.data) {
         throw new Error(payload.message || "Impossible de lire les paramètres.");
       }
-      flagsCache = payload.data;
+      publishFlags(payload.data);
       return payload.data;
     })
     .finally(() => {

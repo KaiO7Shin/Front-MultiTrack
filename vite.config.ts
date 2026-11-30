@@ -2,10 +2,15 @@ import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { assetFileNames } from "./vite.asset-file-names"
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: { output: { assetFileNames } },
+  },
   server: {
     host: true,
     port: 5173,

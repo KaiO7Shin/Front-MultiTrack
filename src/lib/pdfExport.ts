@@ -49,7 +49,7 @@ function loadLogoPng(): Promise<string | null> {
 }
 
 function rasterizeLogo(): Promise<string> {
-  const url = `${import.meta.env.BASE_URL}multitrack.svg`;
+  const url = `${import.meta.env.BASE_URL}icons/multitrack.svg`;
   return fetch(url).then(async (response) => {
     if (!response.ok) throw new Error("Logo introuvable");
     const svg = await response.text();
