@@ -2,12 +2,12 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeftIcon } from "../../components/icons";
 import { LoadingOverlay } from "../../components/LoadingOverlay";
 import { WIZARD_STEPS } from "../../data/catalog";
-import { draftToRunner, validateDraft } from "../../lib/participant";
+import { draftToRunner, isMinor, validateDraft, validateRegistrationFiles } from "../../lib/participant";
 import { mapInscription, submitRegistration, validatePayment } from "../../services/registrationService";
 import { findRace } from "../../services/catalogService";
 import { useCourses } from "../../hooks/useCourses";
 import type { MissingFileNames } from "../../hooks/useRegistrationDraft";
-import type { Registration, RunnerDraft } from "../../types";
+import type { PaymentMethod, Registration, RunnerDraft } from "../../types";
 import { ConfirmModal } from "../../components/ConfirmModal";
 import { PaymentModal, Summary } from "./PaymentSummary";
 import { RulesStep, RunnerStep } from "./RunnerStep";
@@ -39,6 +39,9 @@ export function RegistrationWizard({
 }) {
   const [stepError, setStepError] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [payment, setPayment] = useState<{ method: PaymentMethod; reference: string }>({
+    method: "MVola", reference: "",
+  });
   const [successOpen, setSuccessOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const pendingRegistration = useRef<Registration | null>(null);
@@ -90,6 +93,25 @@ export function RegistrationWizard({
       return;
     }
     goToStep(3);
+  }
+
+  async function openPayment() {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const documentError = validateDraft(draft) ?? await validateRegistrationFiles(
+        draft.identityFile, draft.medicalFile, isMinor(draft.birthDate) ? draft.parentalFile : null,
+      );
+      if (documentError) {
+        onStepChange(2);
+        setStepError(documentError);
+        return;
+      }
+      setStepError("");
+      setPaymentOpen(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function validate(paymentMethod: Registration["paymentMethod"], paymentReference: string) {
@@ -192,7 +214,7 @@ export function RegistrationWizard({
             </button>
             <div className="final-actions">
               <button type="button" className="button button-light" onClick={onCancel} disabled={loading}>Annuler</button>
-              <button type="button" className="button button-dark" onClick={() => setPaymentOpen(true)} disabled={loading}>Valider et payer</button>
+              <button type="button" className="button button-dark" onClick={openPayment} disabled={loading}>Valider et payer</button>
             </div>
           </div>
         </section>
@@ -200,6 +222,8 @@ export function RegistrationWizard({
       {paymentOpen && (
         <PaymentModal
           totalAmount={totalAmount}
+          payment={payment}
+          onPaymentChange={setPayment}
           busy={loading}
           error={stepError}
           onClose={() => { if (!loading) setPaymentOpen(false); }}

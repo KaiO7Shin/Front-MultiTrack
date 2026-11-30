@@ -8,12 +8,8 @@ import { RulesDocumentLinks } from "../../components/RulesDocumentLinks";
 import { PARENTAL_AUTHORIZATION_TEMPLATE } from "../../config/site";
 import { ACCEPTED_FILES, GENDERS, type RunnerDraft } from "../../types";
 import { TshirtSizeFields } from "./TshirtSizeFields";
-import {
-  isMinor,
-  validateIdentityFile,
-  validateMedicalFile,
-  validateParentalFile,
-} from "../../lib/participant";
+import { isMinor, validateRegistrationFileMetadata } from "../../lib/participant";
+import { useRegistrationFileValidation } from "../../hooks/useRegistrationFileValidation";
 import { formatAmount } from "../../lib/utils";
 import { useCourses } from "../../hooks/useCourses";
 import type { MissingFileNames } from "../../hooks/useRegistrationDraft";
@@ -42,14 +38,15 @@ export function RunnerStep({
   const { courses, loading, error: coursesError } = useCourses();
   const selectedCourse = courses.find((course) => course.id === draft.courseId);
   const price = selectedCourse?.tarif ?? findRace(draft.race)?.price ?? 0;
-  // Un fichier refusé bloque l’étape tant qu’il n’a pas été remplacé.
-  // Le champ autorisation parentale disparaît pour un majeur : son erreur ne doit plus bloquer.
-  const [fileErrors, setFileErrors] = useState<Partial<Record<RegistrationFileKey, string>>>({});
   const [enfantInfoOpen, setEnfantInfoOpen] = useState(false);
+  const [selectionErrors, setSelectionErrors] = useState<Partial<Record<RegistrationFileKey, string>>>({});
+  const { error: signatureError, pending: checkingFiles } = useRegistrationFileValidation(
+    draft.identityFile, draft.medicalFile, minor ? draft.parentalFile : null,
+  );
   const blockingFileError = REGISTRATION_FILE_KEYS
     .filter((key) => key !== "parentalFile" || minor)
-    .map((key) => fileErrors[key])
-    .find(Boolean) ?? "";
+    .map((key) => selectionErrors[key])
+    .find(Boolean) || signatureError;
   const formError = blockingFileError || error || coursesError || "";
 
   function update<K extends keyof RunnerDraft>(key: K, value: RunnerDraft[K]) {
@@ -60,20 +57,13 @@ export function RunnerStep({
     setEnfantInfoOpen(false);
   }
 
-  function applyFile(
-    event: ChangeEvent<HTMLInputElement>,
-    key: RegistrationFileKey,
-    validate: (file: File) => string | null,
-  ) {
+  function applyFile(event: ChangeEvent<HTMLInputElement>, key: RegistrationFileKey) {
     const file = event.target.files?.[0];
-    // Sélecteur annulé : on garde le fichier déjà retenu dans le brouillon.
     if (!file) return;
-    const chosenFileError = validate(file);
-    if (chosenFileError) {
-      event.target.value = "";
-    }
-    setFileErrors((current) => ({ ...current, [key]: chosenFileError ?? undefined }));
-    update(key, chosenFileError ? null : file);
+    const selectionError = validateRegistrationFileMetadata(key, file);
+    if (selectionError) event.target.value = "";
+    setSelectionErrors((current) => ({ ...current, [key]: selectionError ?? undefined }));
+    update(key, selectionError ? null : file);
   }
 
   return (
@@ -85,7 +75,7 @@ export function RunnerStep({
         className="form-grid"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!busy) onNext();
+          if (!busy && !loading && !checkingFiles && !blockingFileError) onNext();
         }}
       >
         {formError && <p className="form-error" role="alert">{formError}</p>}
@@ -197,7 +187,7 @@ export function RunnerStep({
                   accept={ACCEPTED_FILES}
                   required={!draft.identityFile}
                   disabled={busy}
-                  onChange={(event) => applyFile(event, "identityFile", validateIdentityFile)}
+                  onChange={(event) => applyFile(event, "identityFile")}
                 />
                 {draft.identityFile && <small className="file-hint">Fichier actuel : {draft.identityFile.name}</small>}
                 <MissingFileNotice name={draft.identityFile ? undefined : missingFileNames.identityFile} />
@@ -209,7 +199,7 @@ export function RunnerStep({
                   type="file"
                   accept={ACCEPTED_FILES}
                   disabled={busy}
-                  onChange={(event) => applyFile(event, "medicalFile", validateMedicalFile)}
+                  onChange={(event) => applyFile(event, "medicalFile")}
                 />
                 {draft.medicalFile && <small className="file-hint">Fichier actuel : {draft.medicalFile.name}</small>}
                 <MissingFileNotice name={draft.medicalFile ? undefined : missingFileNames.medicalFile} />
@@ -235,7 +225,7 @@ export function RunnerStep({
                     type="file"
                     accept={ACCEPTED_FILES}
                     disabled={busy}
-                    onChange={(event) => applyFile(event, "parentalFile", validateParentalFile)}
+                    onChange={(event) => applyFile(event, "parentalFile")}
                   />
                   {draft.parentalFile && <small className="file-hint">Fichier actuel : {draft.parentalFile.name}</small>}
                   <MissingFileNotice name={draft.parentalFile ? undefined : missingFileNames.parentalFile} />
@@ -281,7 +271,7 @@ export function RunnerStep({
         </div>
         <WizardActions
           onPrevious={busy ? undefined : onPrevious}
-          nextDisabled={busy || loading || Boolean(blockingFileError)}
+          nextDisabled={busy || loading || checkingFiles || Boolean(blockingFileError)}
           onNext={onNext}
         />
       </form>
