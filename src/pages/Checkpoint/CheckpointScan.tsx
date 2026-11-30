@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Course, CourseType, ParticipantProjection } from "@/lib/type";
 import {
@@ -509,7 +510,7 @@ export const CheckpointScan = () => {
             <option value="">Sélectionner une course…</option>
             {visibleCourses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} ({c.type})
+                {formatCourseOptionLabel(c.name, c.distanceKm)} ({c.type})
               </option>
             ))}
           </select>

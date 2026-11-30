@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { RefreshCw } from "lucide-react";
 import { FormField, selectClassName } from "@/components/ui/form-field";
 import { filtersAreDefault } from "./dashboardView";
@@ -49,7 +50,7 @@ export function DashboardFiltersBar({
             <option value="all">Toutes les courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
-                {course.name}
+                {formatCourseOptionLabel(course.name, course.distanceKm)}
               </option>
             ))}
           </select>

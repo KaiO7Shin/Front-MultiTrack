@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { FacebookBrowserNotice } from "./components/FacebookBrowserNotice";
 import { SiteFooter, SiteHeader, ThemeSwitcher } from "./components/Layout";
@@ -9,6 +10,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { CoursesPage } from "./pages/CoursesPage";
 import { HomePage } from "./pages/HomePage";
+import { ResultsPage } from "./pages/ResultsPage";
 import { InscritsPage } from "./pages/InscritsPage";
 import { AboutPage, ContactPage } from "./pages/InfoPages";
 import { PrivacyPolicyPage, TermsOfUsePage } from "./pages/LegalPages";
@@ -26,6 +28,7 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/courses" element={<CoursesPage />} />
       <Route path="/inscrits" element={<InscritsPage />} />
+      <Route path="/resultats" element={<ResultsPage />} />
       <Route path="/categories" element={<CategoriesPage />} />
       <Route path="/a-propos" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
@@ -44,6 +47,14 @@ function AppRoutes() {
 
 function PublicShell() {
   const { theme, toggleTheme } = useTheme();
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
+
+  useEffect(() => {
+    const update = () => setShowScrollToTop(window.scrollY > 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   return (
     <div className="public-app">
@@ -54,6 +65,23 @@ function PublicShell() {
       </main>
       <SiteFooter />
       <ThemeSwitcher theme={theme} onToggle={toggleTheme} />
+      {showScrollToTop && (
+        <button
+          type="button"
+          className="theme-switcher scroll-to-top"
+          aria-label="Revenir en haut de la page"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            })
+          }
+        >
+          <span aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

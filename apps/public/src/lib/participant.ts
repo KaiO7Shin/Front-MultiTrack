@@ -2,11 +2,20 @@ import { EVENT_INFO } from "../data/catalog";
 import type { Runner, RunnerDraft } from "../types";
 import { needsPartnerTShirt, partnerTShirtChoiceMessage } from "./duoCourses";
 import { isValidPhone } from "./utils";
+import type { RegistrationFileKey } from "./registrationDraftStorage";
 
-const ACCEPTED_EXTENSIONS = ["pdf", "png", "jpg", "jpeg"];
-const IDENTITY_MAX_BYTES = 5 * 1024 * 1024;
-const MEDICAL_MAX_BYTES = 10 * 1024 * 1024;
-const PARENTAL_MAX_BYTES = 5 * 1024 * 1024;
+const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
+const FILE_SIGNATURES = new Map<string, number[]>([
+  ["pdf", [0x25, 0x50, 0x44, 0x46]],
+  ["png", [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  ["jpg", JPEG_SIGNATURE],
+  ["jpeg", JPEG_SIGNATURE],
+]);
+const REGISTRATION_FILES = {
+  identityFile: { maxBytes: 5 * 1024 * 1024, label: "La pièce d’identité" },
+  medicalFile: { maxBytes: 10 * 1024 * 1024, label: "Le certificat médical" },
+  parentalFile: { maxBytes: 5 * 1024 * 1024, label: "L’autorisation parentale" },
+};
 
 /** Mineur TBB : né en (année de l’événement − 17) ou après. Ex. 2026 → ≥ 2009. */
 export function isMinor(birthDate: string, eventDate = EVENT_INFO.date) {
@@ -56,18 +65,6 @@ export function isDraftComplete(draft: RunnerDraft) {
   );
 }
 
-export function validateIdentityFile(file: File) {
-  return fileError(file, IDENTITY_MAX_BYTES, "La pièce d’identité");
-}
-
-export function validateMedicalFile(file: File) {
-  return fileError(file, MEDICAL_MAX_BYTES, "Le certificat médical");
-}
-
-export function validateParentalFile(file: File) {
-  return fileError(file, PARENTAL_MAX_BYTES, "L’autorisation parentale");
-}
-
 export type RegistrationEditInput = {
   courseId: number;
   lastName: string;
@@ -97,15 +94,15 @@ export function validateRegistrationEdit(input: RegistrationEditInput): string |
   }
   if (!input.gender) return "Choisissez un genre.";
   if (input.identityFile) {
-    const identityError = validateIdentityFile(input.identityFile);
+    const identityError = validateRegistrationFileMetadata("identityFile", input.identityFile);
     if (identityError) return identityError;
   }
   if (input.medicalFile) {
-    const medicalError = validateMedicalFile(input.medicalFile);
+    const medicalError = validateRegistrationFileMetadata("medicalFile", input.medicalFile);
     if (medicalError) return medicalError;
   }
   if (isMinor(input.birthDate) && input.parentalFile) {
-    const parentalError = validateParentalFile(input.parentalFile);
+    const parentalError = validateRegistrationFileMetadata("parentalFile", input.parentalFile);
     if (parentalError) return parentalError;
   }
   if (!input.tshirtSize) return "Choisissez une taille de t-shirt.";
@@ -129,14 +126,14 @@ export function validateDraft(draft: RunnerDraft): string | null {
   if (!draft.gender) return "Choisissez un genre.";
   if (!draft.courseId) return "Choisissez une course.";
   if (!draft.identityFile) return "La pièce d’identité est obligatoire.";
-  const identityError = validateIdentityFile(draft.identityFile);
+  const identityError = validateRegistrationFileMetadata("identityFile", draft.identityFile);
   if (identityError) return identityError;
   if (draft.medicalFile) {
-    const medicalError = validateMedicalFile(draft.medicalFile);
+    const medicalError = validateRegistrationFileMetadata("medicalFile", draft.medicalFile);
     if (medicalError) return medicalError;
   }
   if (isMinor(draft.birthDate) && draft.parentalFile) {
-    const parentalError = validateParentalFile(draft.parentalFile);
+    const parentalError = validateRegistrationFileMetadata("parentalFile", draft.parentalFile);
     if (parentalError) return parentalError;
   }
   if (!draft.tshirtSize) return "Choisissez une taille de t-shirt.";
@@ -150,13 +147,52 @@ export function validateDraft(draft: RunnerDraft): string | null {
   return null;
 }
 
-function fileError(file: File, maxBytes: number, label: string): string | null {
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (!ACCEPTED_EXTENSIONS.includes(extension)) {
-    return "Ce type de fichier n’est pas accepté. Formats autorisés : PDF, JPG, PNG.";
-  }
+function fileSignature(file: File) {
+  const name = file.name.trim();
+  const dot = name.lastIndexOf(".");
+  return dot < 0 ? undefined : FILE_SIGNATURES.get(name.slice(dot + 1).toLowerCase());
+}
+
+export function validateRegistrationFileMetadata(key: RegistrationFileKey, file: File): string | null {
+  const { maxBytes, label } = REGISTRATION_FILES[key];
+  if (!fileSignature(file)) return invalidFormat(label);
+  if (file.size === 0) return `${label} est vide. Choisissez un autre fichier.`;
   if (file.size > maxBytes) {
     return `${label} dépasse ${maxBytes / (1024 * 1024)} Mo. Choisissez un fichier plus léger.`;
+  }
+  return null;
+}
+
+function invalidFormat(label: string) {
+  return `${label} : format de fichier refusé. Exportez le document en PDF, JPG/JPEG ou PNG, puis remplacez le fichier.`;
+}
+
+export async function validateRegistrationFiles(
+  identityFile: File | null,
+  medicalFile: File | null,
+  parentalFile: File | null,
+): Promise<string | null> {
+  const files = [
+    ["identityFile", identityFile],
+    ["medicalFile", medicalFile],
+    ["parentalFile", parentalFile],
+  ] as const;
+
+  for (const [key, file] of files) {
+    if (!file) continue;
+    const { label } = REGISTRATION_FILES[key];
+    const error = validateRegistrationFileMetadata(key, file);
+    if (error) return error;
+    const signature = fileSignature(file);
+    if (!signature) return invalidFormat(label);
+
+    let bytes: Uint8Array;
+    try {
+      bytes = new Uint8Array(await file.slice(0, signature.length).arrayBuffer());
+    } catch {
+      return `${label} ne peut pas être lu. Sélectionnez de nouveau le fichier.`;
+    }
+    if (!signature.every((value, index) => value === bytes[index])) return invalidFormat(label);
   }
   return null;
 }

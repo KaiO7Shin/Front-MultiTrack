@@ -48,19 +48,22 @@ export function Summary({ runner, totalAmount }: { runner: Runner; totalAmount: 
 
 export function PaymentModal({
   totalAmount,
+  payment,
+  onPaymentChange,
   busy = false,
   error,
   onClose,
   onValidate,
 }: {
   totalAmount: number;
+  payment: { method: PaymentMethod; reference: string };
+  onPaymentChange: (payment: { method: PaymentMethod; reference: string }) => void;
   busy?: boolean;
   error?: string;
   onClose: () => void;
   onValidate: (method: Registration["paymentMethod"], reference: string) => void | Promise<void>;
 }) {
-  const [method, setMethod] = useState<PaymentMethod>("MVola");
-  const [reference, setReference] = useState("");
+  const { method, reference } = payment;
   const [localError, setLocalError] = useState("");
   const modalRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -116,7 +119,7 @@ export function PaymentModal({
                   value={option}
                   checked={method === option}
                   disabled={busy}
-                  onChange={() => { setLocalError(""); setMethod(option); }}
+                  onChange={() => { setLocalError(""); onPaymentChange({ ...payment, method: option }); }}
                 />
                 <img src={PAYMENT[option].logo} alt={PAYMENT[option].alt} />
               </label>
@@ -141,7 +144,7 @@ export function PaymentModal({
               name="paymentReference"
               value={reference}
               maxLength={PAYMENT_REFERENCE_MAX_LENGTH}
-              onChange={(event) => { setLocalError(""); setReference(event.target.value); }}
+              onChange={(event) => { setLocalError(""); onPaymentChange({ ...payment, reference: event.target.value }); }}
               placeholder="XXXXXYYYYY"
               disabled={busy}
               required

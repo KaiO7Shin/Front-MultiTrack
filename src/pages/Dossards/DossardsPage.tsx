@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useEffect, useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -117,7 +118,7 @@ export function DossardsPage() {
             <option value="">Choisir une course</option>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {formatCourseOptionLabel(c.name, c.distanceKm)}
               </option>
             ))}
           </select>

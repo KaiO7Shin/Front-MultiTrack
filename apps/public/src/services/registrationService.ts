@@ -2,7 +2,7 @@ import { API, ApiError, apiRequest, apiUrl, listFrom, toErrorMessage } from "@mu
 import { INSCRIPTION_STATUS, type InscriptionResponse, type RenderResponse } from "@multitrack/types";
 import { needsPartnerTShirt } from "../lib/duoCourses";
 import { isIdempotencyKey } from "../lib/idempotencyKey";
-import { draftToRunner, isMinor, validateDraft, validateRegistrationEdit, type RegistrationEditInput } from "../lib/participant";
+import { draftToRunner, isMinor, validateDraft, validateRegistrationEdit, validateRegistrationFiles, type RegistrationEditInput } from "../lib/participant";
 import { formatInscriptionDate } from "../lib/utils";
 import {
   GENDERS,
@@ -127,6 +127,11 @@ export async function submitRegistration(
     return { ok: false, error: "La demande d’inscription est incomplète. Rechargez la page et réessayez." };
   }
 
+  const documentError = await validateRegistrationFiles(
+    draft.identityFile, draft.medicalFile, isMinor(draft.birthDate) ? draft.parentalFile : null,
+  );
+  if (documentError) return { ok: false, error: documentError };
+
   const genderId = GENDERS.find((gender) => gender.label === draft.gender)?.id;
   const tShirtSizeId = TSHIRT_SIZES.find((size) => size.alias === draft.tshirtSize)?.id;
   const tShirtSizeBinomeId = TSHIRT_SIZES.find((size) => size.alias === draft.tshirtSizeBinome)?.id;
@@ -183,6 +188,11 @@ export async function updateRegistration(
 ): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
   const clientError = validateRegistrationEdit(input) ?? validatePayment(payment);
   if (clientError) return { ok: false, error: clientError };
+
+  const documentError = await validateRegistrationFiles(
+    input.identityFile, input.medicalFile, isMinor(input.birthDate) ? input.parentalFile : null,
+  );
+  if (documentError) return { ok: false, error: documentError };
 
   const genderId = GENDERS.find((gender) => gender.label === input.gender)?.id;
   const tShirtSizeId = TSHIRT_SIZES.find((size) => size.alias === input.tshirtSize)?.id;

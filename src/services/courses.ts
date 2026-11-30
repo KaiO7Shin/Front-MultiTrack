@@ -45,9 +45,11 @@ export async function fetchRanking(
   return staticStore.trailRanking(raceId, params);
 }
 
-export async function fetchCourses(): Promise<{ id: number; label: string }[]> {
+export type CourseOption = { id: number; label: string; distanceKm?: number };
+
+export async function fetchCourses(): Promise<CourseOption[]> {
   const courses = await fetchCoursesDetailed();
-  return courses.map((c) => ({ id: c.id, label: c.name }));
+  return courses.map((c) => ({ id: c.id, label: c.name, distanceKm: c.distanceKm }));
 }
 
 /** Liste courses depuis l’API (nécessaire pour créer un participant avec un vrai courseId). */

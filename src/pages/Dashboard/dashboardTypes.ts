@@ -33,6 +33,7 @@ export const DASHBOARD_PERIODS = [
 export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]["value"];
 
 export type DashboardCourse = {
+  distanceKm?: number;
   id: number;
   name: string;
 };

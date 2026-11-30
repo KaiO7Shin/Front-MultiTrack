@@ -1,10 +1,11 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 import { Alert } from "@/components/ui/feedback";
 import { FormField, selectClassName } from "@/components/ui/form-field";
 import { loadClassementCached } from "@/lib/classementCache";
 import { fetchCategoriesDetailed } from "@/services/categories";
-import { fetchCourses } from "@/services/courses";
+import { fetchCourses, type CourseOption } from "@/services/courses";
 import type { ClassementLigne } from "@/services/classement";
 import { ClassementExportMenu } from "./ClassementExportMenu";
 import { ClassementTable } from "./ClassementTable";
@@ -19,7 +20,7 @@ import {
 } from "./classementView";
 
 export function LeaderboardPage() {
-  const [courses, setCourses] = useState<{ id: number; label: string }[]>([]);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
   const [courseId, setCourseId] = useState("");
   const [genre, setGenre] = useState("all");
   const [categorieId, setCategorieId] = useState("all");
@@ -165,7 +166,7 @@ export function LeaderboardPage() {
               <option value="">Choisir une course</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>
-                  {course.label}
+                  {formatCourseOptionLabel(course.label, course.distanceKm)}
                 </option>
               ))}
             </select>

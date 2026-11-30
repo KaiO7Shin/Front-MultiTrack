@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, PageLoading } from "@/components/ui/feedback";
+import { fetchCourses } from "@/services/courses";
 import { fetchDashboard } from "@/services/dashboard";
 import { DashboardFiltersBar } from "./DashboardFiltersBar";
 import { DashboardKpiGrid } from "./DashboardKpiGrid";
@@ -19,6 +20,7 @@ export const DashboardPage = () => {
   const [filters, setFilters] = useState<DashboardFilters>(DEFAULT_DASHBOARD_FILTERS);
   const [trendMonth, setTrendMonth] = useState(currentTrendMonth);
   const [courses, setCourses] = useState<DashboardCourse[]>([]);
+  const [courseDistances, setCourseDistances] = useState<ReadonlyMap<number, number | undefined>>(new Map());
   const [years, setYears] = useState<number[]>([]);
   const [view, setView] = useState<DashboardView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +58,19 @@ export const DashboardPage = () => {
     };
   }, [filters, trendMonth, refreshTick]);
 
+  useEffect(() => {
+    let active = true;
+    fetchCourses()
+      .then((list) => {
+        if (active) setCourseDistances(new Map(list.map(({ id, distanceKm }) => [id, distanceKm])));
+      })
+      .catch(() => {
+        // Keep the dashboard's course filters usable if the catalog is unavailable.
+        if (active) setCourseDistances(new Map());
+      });
+    return () => { active = false; };
+  }, [refreshTick]);
+
   const seriesName =
     filters.inscriptionStatut === "all"
       ? "Nouvelles inscriptions"
@@ -82,7 +97,7 @@ export const DashboardPage = () => {
 
       <DashboardFiltersBar
         filters={filters}
-        courses={courses}
+        courses={courses.map((course) => ({ ...course, distanceKm: courseDistances.get(course.id) }))}
         refreshing={refreshing}
         onChange={setFilters}
         onRefresh={() => setRefreshTick((tick) => tick + 1)}

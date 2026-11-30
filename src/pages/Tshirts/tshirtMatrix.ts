@@ -3,6 +3,7 @@ import { TSHIRT_SIZES } from "@/lib/participantIdentity";
 export type TshirtMatrixCourse = {
   id: number;
   name: string;
+  distanceKm?: number;
 };
 
 export type TshirtMatrixParticipant = {

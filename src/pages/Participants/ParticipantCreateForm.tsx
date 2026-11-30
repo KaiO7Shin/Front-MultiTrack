@@ -1,3 +1,4 @@
+import { formatCourseOptionLabel } from "@multitrack/types";
 import type { Course, ParticipantCreateDTO, ParticipantProjection } from "@/lib/type";
 import { fetchCoursesForRegistration } from "@/services/courses";
 import { fetchGenres, type GenreOption } from "@/services/genres";
@@ -256,7 +257,7 @@ export function ParticipantCreateForm({
           </option>
           {courses.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {formatCourseOptionLabel(c.name, c.distanceKm)}
             </option>
           ))}
         </select>
