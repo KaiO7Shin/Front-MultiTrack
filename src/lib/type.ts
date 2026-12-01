@@ -240,6 +240,7 @@ export type ParticipantProjection = {
   commentaireInscription?: string;
   /** Compte ayant créé l’inscription */
   email?: string;
+  /** Numéro du compte créateur pour les lignes de source INSCRIPTION. */
   contact?: string;
   nomContactUrgence?: string;
   telephoneContactUrgence?: string;

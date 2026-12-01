@@ -12,12 +12,14 @@ import { InscritsPager } from "./InscritsPager";
 import { InscritsTable } from "./InscritsTable";
 import { filterInscrits, pageOf, sortInscrits, type InscritSort, type InscritSortKey, type PageSizeOption } from "./inscritsView";
 
+const DEFAULT_SORT: InscritSort = { key: "nom", direction: "asc" };
+
 export function InscritsPage() {
   const { flags, error: flagsError, ready } = usePublicFlags();
   const { courses, loading: coursesLoading, error: coursesError } = useCourses();
   const [courseId, setCourseId] = useState("");
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<InscritSort | null>(null);
+  const [sort, setSort] = useState(DEFAULT_SORT);
   const [pageSize, setPageSize] = useState<PageSizeOption>(20);
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<PublicInscrit[] | null>(null);
@@ -90,7 +92,7 @@ export function InscritsPage() {
                 value={courseId}
                 onChange={(event) => {
                   setCourseId(event.target.value);
-                  setSort(null);
+                  setSort(DEFAULT_SORT);
                 }}
               >
                 <option value="">Choisir une course</option>

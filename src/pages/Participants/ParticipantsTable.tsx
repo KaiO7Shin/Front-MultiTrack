@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2, Users } from "lucide-react";
 import type { ParticipantProjection } from "@/lib/type";
 import { EmptyState, Spinner } from "@/components/ui/feedback";
+import { formatAccountPhone } from "./participantPhone";
 import { ParticipantSortableHeader } from "./ParticipantSortableHeader";
 import { statusBadgeClass, statusLabel } from "./participantStatus";
 import type { ParticipantSort, ParticipantSortKey } from "./participantTableSort";
@@ -93,7 +94,7 @@ export function ParticipantsTable({
               <th className="px-3 py-2 text-left">Genre</th>
               <th className="px-3 py-2 text-left">Course</th>
               <th className="px-3 py-2 text-left">
-                {isInscription ? "Contact" : "Catégorie"}
+                {isInscription ? "Téléphone du compte" : "Catégorie"}
               </th>
               <th className="px-3 py-2 text-left">Statut</th>
               {!isInscription && (
@@ -137,7 +138,7 @@ export function ParticipantsTable({
                   </td>
                   <td className="px-3 py-2">
                     {isInscription
-                      ? p.email || p.contact || "—"
+                      ? <span className="whitespace-nowrap tabular-nums">{formatAccountPhone(p.contact)}</span>
                       : p.aliasCategorie || "—"}
                   </td>
                   <td className="px-3 py-2">

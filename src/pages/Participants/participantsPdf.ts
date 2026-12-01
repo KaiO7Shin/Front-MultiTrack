@@ -16,13 +16,19 @@ const COLUMNS = [
   { dataKey: "category", header: "Catégorie", cellWidth: 20, halign: "center" },
   { dataKey: "signature", header: "Signature", cellWidth: 64, halign: "left" },
 ] as const;
+const IMAGE_COLUMNS = COLUMNS.slice(1, -1);
+const IMAGE_COLUMN_WIDTHS: Partial<Record<(typeof COLUMNS)[number]["dataKey"], number>> = {
+  lastName: 112,
+  firstName: 94,
+};
+const ALPHABET = new Intl.Collator("fr", { sensitivity: "base" });
 
 export type ParticipantExportCourse = { id: number; label: string; distanceKm?: number };
 
 type DocumentOptions = {
   title: string;
   courses?: readonly ParticipantExportCourse[];
-  includeCheckbox?: boolean;
+  format?: "pdf" | "img";
 };
 
 type CourseGroup = {
@@ -42,9 +48,10 @@ export async function exportParticipantsPdf(
 
 export async function buildParticipantsPdf(
   rows: ParticipantProjection[],
-  { title, courses = [], includeCheckbox = true }: DocumentOptions,
+  { title, courses = [], format = "pdf" }: DocumentOptions,
 ) {
   const groups = groupByCourse(rows);
+  const compareParticipants = format === "img" ? compareByBib : compareByName;
   const distanceByCourse = new Map(courses.map(({ id, distanceKm }) => [id, distanceKm]));
   const doc = new jsPDF("l", "mm", "a4");
 
@@ -62,7 +69,8 @@ export async function buildParticipantsPdf(
       ? `${group.courseLabel} - ${formatPdfNumber(distance, { maximumFractionDigits: 20 })} km`
       : group.courseLabel;
     startY = drawCourseHeading(doc, subtitle, startY);
-    drawParticipantsTable(doc, group.rows, startY, includeCheckbox);
+    group.rows.sort(compareParticipants);
+    drawParticipantsTable(doc, group.rows, startY, format);
     startY = (doc.lastAutoTable?.finalY ?? startY) + 8;
   }
 
@@ -84,25 +92,20 @@ function groupByCourse(rows: ParticipantProjection[]): CourseGroup[] {
     }
   }
 
-  return [...byCourse.values()]
-    .sort((a, b) => a.courseId - b.courseId)
-    .map((group) => ({
-      ...group,
-      rows: sortParticipantsInGroup(group.rows),
-    }));
+  return [...byCourse.values()].sort((a, b) => a.courseId - b.courseId);
 }
 
-function sortParticipantsInGroup(rows: ParticipantProjection[]) {
-  return [...rows].sort((a, b) => {
-    const dossardA = parseDossard(a.numDossard);
-    const dossardB = parseDossard(b.numDossard);
-    if (dossardA != null && dossardB != null && dossardA !== dossardB) {
-      return dossardA - dossardB;
-    }
-    const nom = a.nom.localeCompare(b.nom, "fr");
-    if (nom !== 0) return nom;
-    return a.prenom.localeCompare(b.prenom, "fr");
-  });
+function compareByName(a: ParticipantProjection, b: ParticipantProjection) {
+  return ALPHABET.compare(a.nom, b.nom) || ALPHABET.compare(a.prenom, b.prenom);
+}
+
+function compareByBib(a: ParticipantProjection, b: ParticipantProjection) {
+  const dossardA = parseDossard(a.numDossard);
+  const dossardB = parseDossard(b.numDossard);
+  if (dossardA != null && dossardB != null && dossardA !== dossardB) {
+    return dossardA - dossardB;
+  }
+  return a.nom.localeCompare(b.nom, "fr") || a.prenom.localeCompare(b.prenom, "fr");
 }
 
 function parseDossard(value: string | undefined) {
@@ -131,13 +134,13 @@ function drawParticipantsTable(
   doc: jsPDF,
   rows: ParticipantProjection[],
   startY: number,
-  includeCheckbox: boolean,
+  format: NonNullable<DocumentOptions["format"]>,
 ) {
-  const columns = includeCheckbox ? COLUMNS : COLUMNS.slice(1);
+  const columns = format === "img" ? IMAGE_COLUMNS : COLUMNS;
   const columnStyles: Record<number, Partial<Styles>> = Object.fromEntries(
     columns.map(({ dataKey, cellWidth, halign }, index) => [
       index,
-      { cellWidth: !includeCheckbox && dataKey === "signature" ? cellWidth + COLUMNS[0].cellWidth : cellWidth, halign },
+      { cellWidth: format === "img" ? (IMAGE_COLUMN_WIDTHS[dataKey] ?? cellWidth) : cellWidth, halign },
     ]),
   );
   autoTable(doc, {
