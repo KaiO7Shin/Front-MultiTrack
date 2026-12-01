@@ -16,11 +16,11 @@ const COLUMNS = [
   { dataKey: "category", header: "Catégorie", cellWidth: 20, halign: "center" },
   { dataKey: "signature", header: "Signature", cellWidth: 64, halign: "left" },
 ] as const;
-const IMAGE_COLUMNS = COLUMNS.slice(1, -1);
-const IMAGE_COLUMN_WIDTHS: Partial<Record<(typeof COLUMNS)[number]["dataKey"], number>> = {
-  lastName: 112,
-  firstName: 94,
-};
+const IMAGE_COLUMNS = [
+  ...COLUMNS.slice(1, 4),
+  { dataKey: "course", header: "Course", cellWidth: 76, halign: "left" },
+  ...COLUMNS.slice(4, -1),
+] as const;
 const ALPHABET = new Intl.Collator("fr", { sensitivity: "base" });
 
 export type ParticipantExportCourse = { id: number; label: string; distanceKm?: number };
@@ -70,7 +70,7 @@ export async function buildParticipantsPdf(
       : group.courseLabel;
     startY = drawCourseHeading(doc, subtitle, startY);
     group.rows.sort(compareParticipants);
-    drawParticipantsTable(doc, group.rows, startY, format);
+    drawParticipantsTable(doc, group.rows, startY, format, subtitle);
     startY = (doc.lastAutoTable?.finalY ?? startY) + 8;
   }
 
@@ -135,13 +135,11 @@ function drawParticipantsTable(
   rows: ParticipantProjection[],
   startY: number,
   format: NonNullable<DocumentOptions["format"]>,
+  courseLabel: string,
 ) {
   const columns = format === "img" ? IMAGE_COLUMNS : COLUMNS;
   const columnStyles: Record<number, Partial<Styles>> = Object.fromEntries(
-    columns.map(({ dataKey, cellWidth, halign }, index) => [
-      index,
-      { cellWidth: format === "img" ? (IMAGE_COLUMN_WIDTHS[dataKey] ?? cellWidth) : cellWidth, halign },
-    ]),
+    columns.map(({ cellWidth, halign }, index) => [index, { cellWidth, halign }]),
   );
   autoTable(doc, {
     startY,
@@ -153,6 +151,7 @@ function drawParticipantsTable(
         bib: p.numDossard?.trim() || "—",
         lastName: p.nom || "—",
         firstName: p.prenom || "—",
+        course: courseLabel,
         gender: p.genre || "—",
         category: p.aliasCategorie || "—",
         signature: "",
