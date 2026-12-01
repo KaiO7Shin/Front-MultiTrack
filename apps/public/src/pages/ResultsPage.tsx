@@ -6,6 +6,7 @@ import { Page } from "../components/Layout";
 import { LoadingOverlay } from "../components/LoadingOverlay";
 import { useCourses } from "../hooks/useCourses";
 import { usePublicFlags } from "../hooks/usePublicFlags";
+import { nextTableSort } from "../lib/tableSort";
 import { loadPublicResults, type ResultRow } from "../services/publicResults";
 import { hidePublicResults } from "../services/publicSite";
 import { InscritsPager } from "./InscritsPager";
@@ -96,10 +97,7 @@ function PublishedResults() {
   }
 
   function changeSort(key: ResultSortKey) {
-    setSort((previous) => ({
-      key,
-      direction: previous.key === key && previous.direction === "asc" ? "desc" : "asc",
-    }));
+    setSort((previous) => nextTableSort(key, previous));
     setPage(1);
   }
 

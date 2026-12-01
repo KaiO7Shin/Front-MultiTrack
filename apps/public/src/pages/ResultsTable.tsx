@@ -1,3 +1,4 @@
+import { SortableTableHeader } from "../components/SortableTableHeader";
 import { formatGap, type RankedResult, type ResultSort, type ResultSortKey } from "./resultsView";
 
 const SORTABLE_COLUMNS = [
@@ -25,24 +26,13 @@ export function ResultsTable({ rows, sort, onSort, emptyLabel }: {
       <table className="registration-table inscrits-table results-table">
         <thead>
           <tr>
-            {SORTABLE_COLUMNS.map(([key, label, alignment]) => {
-              const direction = sort.key === key ? sort.direction : undefined;
-              return (
-                <th
-                  key={key} scope="col" className={alignment}
-                  aria-sort={direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined}
-                >
-                  <button type="button" className="results-sort" onClick={() => onSort(key)} aria-label={`Trier par ${label}`}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      {direction === "asc" ? <path d="M12 19V5m-7 7 7-7 7 7" /> :
-                        direction === "desc" ? <path d="M12 5v14m-7-7 7 7 7-7" /> :
-                          <path d="M8 20V4m-4 4 4-4 4 4m4-4v16m-4-4 4 4 4-4" />}
-                    </svg>
-                    {label}
-                  </button>
-                </th>
-              );
-            })}
+            {SORTABLE_COLUMNS.map(([key, label, alignment]) => (
+              <SortableTableHeader
+                key={key} label={label} alignment={alignment}
+                direction={sort.key === key ? sort.direction : undefined}
+                onSort={() => onSort(key)}
+              />
+            ))}
             <th scope="col" className="col-code">Clt genre</th>
             <th scope="col" className="col-code">Clt cat</th>
             <th scope="col" className="col-code">Statut</th>
