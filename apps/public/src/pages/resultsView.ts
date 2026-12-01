@@ -1,11 +1,9 @@
+import { compareTableValues, type TableSort } from "../lib/tableSort";
 import type { ResultRow } from "../services/publicResults";
 
 export type ResultSortKey = "rang" | "dossard" | "nom" | "prenom" | "temps" | "ecart";
-export type ResultSort = { key: ResultSortKey; direction: "asc" | "desc" };
+export type ResultSort = TableSort<ResultSortKey>;
 export type RankedResult = ResultRow & { seconds: number | null; ecart: number | null };
-
-const alphabet = new Intl.Collator("fr", { sensitivity: "base" });
-const bibOrder = new Intl.Collator("fr", { numeric: true, sensitivity: "base" });
 
 function searchable(value: string | null): string {
   return (value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("fr");
@@ -56,14 +54,9 @@ export function prepareResults(
     .sort((a, b) => compareResults(a, b, sort));
 }
 
-function compareResults(a: RankedResult, b: RankedResult, { key, direction }: ResultSort) {
+function compareResults(a: RankedResult, b: RankedResult, sort: ResultSort) {
+  const { key } = sort;
   const left = key === "temps" ? a.seconds : a[key];
   const right = key === "temps" ? b.seconds : b[key];
-  const leftMissing = left === null || (typeof left === "string" && !left.trim());
-  const rightMissing = right === null || (typeof right === "string" && !right.trim());
-  if (leftMissing || rightMissing) return Number(leftMissing) - Number(rightMissing);
-  const comparison = typeof left === "number" && typeof right === "number"
-    ? left - right
-    : (key === "dossard" ? bibOrder : alphabet).compare(String(left), String(right));
-  return direction === "asc" ? comparison : -comparison;
+  return compareTableValues(left, right, sort);
 }

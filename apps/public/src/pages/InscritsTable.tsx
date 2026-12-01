@@ -1,23 +1,42 @@
+import { SortableTableHeader } from "../components/SortableTableHeader";
 import type { PublicInscrit } from "../services/publicSite";
+import type { InscritSort, InscritSortKey } from "./inscritsView";
 
-export function InscritsTable({ rows, emptyLabel }: { rows: PublicInscrit[]; emptyLabel: string }) {
+const COLUMNS = [
+  ["dossard", "Dossard", "col-num"],
+  ["nom", "Nom", "col-text"],
+  ["prenom", "Prénom", "col-text"],
+  ["course", "Course", "col-text"],
+  ["genre", "Genre", "col-code"],
+  ["categorie", "Catégorie", "col-code"],
+] as const;
+
+export function InscritsTable({ rows, sort, onSort, emptyLabel }: {
+  rows: PublicInscrit[];
+  sort: InscritSort | null;
+  onSort: (key: InscritSortKey) => void;
+  emptyLabel: string;
+}) {
   return (
     <div className="registration-table-wrap">
       <table className="registration-table inscrits-table">
         <thead>
           <tr>
-            <th className="col-num">Dossard</th>
-            <th className="col-text">Nom</th>
-            <th className="col-text">Prénom</th>
-            <th className="col-text">Course</th>
-            <th className="col-code">Genre</th>
-            <th className="col-code">Catégorie</th>
+            {COLUMNS.map(([key, label, alignment]) => key === "course" ? (
+              <th key={key} scope="col" className={alignment}>{label}</th>
+            ) : (
+              <SortableTableHeader
+                key={key} label={label} alignment={alignment}
+                direction={sort?.key === key ? sort.direction : undefined}
+                onSort={() => onSort(key)}
+              />
+            ))}
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={6} className="empty-table">{emptyLabel}</td>
+              <td colSpan={COLUMNS.length} className="empty-table">{emptyLabel}</td>
             </tr>
           ) : rows.map((row, index) => (
             <tr key={`${row.dossard}-${row.nom}-${row.prenom}-${index}`}>
