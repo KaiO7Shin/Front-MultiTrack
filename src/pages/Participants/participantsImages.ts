@@ -33,7 +33,7 @@ async function addCoursePages(
   folder: string,
   addEntry: (name: string, data: Uint8Array) => void,
 ) {
-  const doc = await buildParticipantsPdf(rows, { title, courses, includeCheckbox: false });
+  const doc = await buildParticipantsPdf(rows, { title, courses, format: "img" });
   const loadingTask = getDocument({ data: doc.output("arraybuffer") });
   const canvas = document.createElement("canvas");
   try {
