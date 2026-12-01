@@ -1289,6 +1289,28 @@ html[data-theme="dark"] .race-card {
 }
 .registration-table tbody tr:has(.empty-table):hover { background: transparent; }
 
+.table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.table-sort:hover,
+th[aria-sort] .table-sort {
+  color: var(--table-sort-active, var(--mt-navy));
+}
+
+.table-sort:focus-visible {
+  outline: 2px solid var(--mt-olive);
+  outline-offset: 2px;
+}
+
 .table-link {
   color: var(--mt-olive);
   font-weight: 700;

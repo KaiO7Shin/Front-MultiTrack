@@ -16,27 +16,10 @@
 .results-table thead th {
   background: var(--mt-navy);
   color: var(--mt-white);
+  --table-sort-active: #d5e2ae;
   white-space: nowrap;
 }
 
-.results-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.results-sort:hover,
-.results-table th[aria-sort] .results-sort {
-  color: #d5e2ae;
-}
-
-.results-sort:focus-visible,
 .results-table-wrap:focus-visible {
   outline: 2px solid var(--mt-olive);
   outline-offset: 2px;

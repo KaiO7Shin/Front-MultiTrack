@@ -6,16 +6,18 @@ import { LoadingOverlay } from "../components/LoadingOverlay";
 import { Page } from "../components/Layout";
 import { useCourses } from "../hooks/useCourses";
 import { usePublicFlags } from "../hooks/usePublicFlags";
+import { nextTableSort } from "../lib/tableSort";
 import { loadInscrits, type PublicInscrit } from "../services/publicSite";
 import { InscritsPager } from "./InscritsPager";
 import { InscritsTable } from "./InscritsTable";
-import { filterInscrits, pageOf, type PageSizeOption } from "./inscritsView";
+import { filterInscrits, pageOf, sortInscrits, type InscritSort, type InscritSortKey, type PageSizeOption } from "./inscritsView";
 
 export function InscritsPage() {
   const { flags, error: flagsError, ready } = usePublicFlags();
   const { courses, loading: coursesLoading, error: coursesError } = useCourses();
   const [courseId, setCourseId] = useState("");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<InscritSort | null>(null);
   const [pageSize, setPageSize] = useState<PageSizeOption>(20);
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState<PublicInscrit[] | null>(null);
@@ -54,11 +56,19 @@ export function InscritsPage() {
     setPage(1);
   }, [courseId, query, pageSize]);
 
-  const filtered = useMemo(() => filterInscrits(rows ?? [], query), [rows, query]);
-  const current = pageOf(filtered, page, pageSize);
+  const sorted = useMemo(
+    () => sortInscrits(filterInscrits(rows ?? [], query), sort),
+    [rows, query, sort],
+  );
+  const current = pageOf(sorted, page, pageSize);
   const emptyLabel = query.trim()
     ? "Aucun inscrit ne correspond à cette recherche."
     : "Aucun inscrit pour cette course.";
+
+  function changeSort(key: InscritSortKey) {
+    setSort((previous) => nextTableSort(key, previous));
+    setPage(1);
+  }
 
   return (
     <Page
@@ -78,7 +88,10 @@ export function InscritsPage() {
             <Field label="Course">
               <select
                 value={courseId}
-                onChange={(event) => setCourseId(event.target.value)}
+                onChange={(event) => {
+                  setCourseId(event.target.value);
+                  setSort(null);
+                }}
               >
                 <option value="">Choisir une course</option>
                 {courses.map((course) => (
@@ -99,7 +112,7 @@ export function InscritsPage() {
           {courseId && listError && <p className="form-error" role="alert">{listError}</p>}
           {courseId && rows && !listError && (
             <>
-              <InscritsTable rows={current.slice} emptyLabel={emptyLabel} />
+              <InscritsTable rows={current.slice} sort={sort} onSort={changeSort} emptyLabel={emptyLabel} />
               <InscritsPager
                 pageSize={pageSize}
                 page={current.page}

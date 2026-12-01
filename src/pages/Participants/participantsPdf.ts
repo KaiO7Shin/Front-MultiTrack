@@ -1,15 +1,29 @@
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import { addPdfFooter, PDF_FOOTER_MARGIN, PDF_TABLE_TOP_MARGIN } from "@/lib/pdfExport";
+import autoTable, { type Styles } from "jspdf-autotable";
+import { addPdfFooter, formatPdfNumber, PDF_FOOTER_MARGIN, PDF_TABLE_TOP_MARGIN } from "@/lib/pdfExport";
 import type { ParticipantProjection } from "@/lib/type";
 
 const NAVY: [number, number, number] = [15, 23, 43];
-const CHECKBOX_COL = 0;
-const SIGNATURE_COL = 6;
 const MARGIN_X = 14;
 /** Hauteur mini d’une ligne (mm). Le texte qui déborde agrandit la ligne. */
 const ROW_HEIGHT = 10;
-const HEAD = ["", "Dossard", "Nom", "Prénom", "Genre", "Catégorie", "Signature"];
+const COLUMNS = [
+  { dataKey: "checkbox", header: "", cellWidth: 12, halign: "center" },
+  { dataKey: "bib", header: "Dossard", cellWidth: 18, halign: "right" },
+  { dataKey: "lastName", header: "Nom", cellWidth: 74, halign: "left" },
+  { dataKey: "firstName", header: "Prénom", cellWidth: 56, halign: "left" },
+  { dataKey: "gender", header: "Genre", cellWidth: 22, halign: "center" },
+  { dataKey: "category", header: "Catégorie", cellWidth: 20, halign: "center" },
+  { dataKey: "signature", header: "Signature", cellWidth: 64, halign: "left" },
+] as const;
+
+export type ParticipantExportCourse = { id: number; label: string; distanceKm?: number };
+
+type DocumentOptions = {
+  title: string;
+  courses?: readonly ParticipantExportCourse[];
+  includeCheckbox?: boolean;
+};
 
 type CourseGroup = {
   courseId: number;
@@ -19,29 +33,41 @@ type CourseGroup = {
 
 export async function exportParticipantsPdf(
   rows: ParticipantProjection[],
-  options: { title: string; filename: string },
+  options: DocumentOptions & { filename: string },
 ) {
   if (rows.length === 0) return;
+  const doc = await buildParticipantsPdf(rows, options);
+  doc.save(options.filename);
+}
 
+export async function buildParticipantsPdf(
+  rows: ParticipantProjection[],
+  { title, courses = [], includeCheckbox = true }: DocumentOptions,
+) {
   const groups = groupByCourse(rows);
+  const distanceByCourse = new Map(courses.map(({ id, distanceKm }) => [id, distanceKm]));
   const doc = new jsPDF("l", "mm", "a4");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.setTextColor(...NAVY);
-  doc.text(options.title, MARGIN_X, 14);
+  doc.text(title, MARGIN_X, 14);
 
   let startY = 20;
 
   for (const group of groups) {
     startY = ensureSpaceForSection(doc, startY, 24);
-    startY = drawCourseHeading(doc, group.courseLabel, startY);
-    drawParticipantsTable(doc, group.rows, startY);
+    const distance = distanceByCourse.get(group.courseId);
+    const subtitle = typeof distance === "number" && Number.isFinite(distance)
+      ? `${group.courseLabel} - ${formatPdfNumber(distance, { maximumFractionDigits: 20 })} km`
+      : group.courseLabel;
+    startY = drawCourseHeading(doc, subtitle, startY);
+    drawParticipantsTable(doc, group.rows, startY, includeCheckbox);
     startY = (doc.lastAutoTable?.finalY ?? startY) + 8;
   }
 
   await addPdfFooter(doc);
-  doc.save(options.filename);
+  return doc;
 }
 
 function groupByCourse(rows: ParticipantProjection[]): CourseGroup[] {
@@ -105,20 +131,31 @@ function drawParticipantsTable(
   doc: jsPDF,
   rows: ParticipantProjection[],
   startY: number,
+  includeCheckbox: boolean,
 ) {
+  const columns = includeCheckbox ? COLUMNS : COLUMNS.slice(1);
+  const columnStyles: Record<number, Partial<Styles>> = Object.fromEntries(
+    columns.map(({ dataKey, cellWidth, halign }, index) => [
+      index,
+      { cellWidth: !includeCheckbox && dataKey === "signature" ? cellWidth + COLUMNS[0].cellWidth : cellWidth, halign },
+    ]),
+  );
   autoTable(doc, {
     startY,
     theme: "grid",
-    head: [HEAD],
-    body: rows.map((p) => [
-      "",
-      p.numDossard?.trim() || "—",
-      p.nom || "—",
-      p.prenom || "—",
-      p.genre || "—",
-      p.aliasCategorie || "—",
-      "",
-    ]),
+    head: [columns.map(({ header }) => header)],
+    body: rows.map((p) => {
+      const cells = {
+        checkbox: "",
+        bib: p.numDossard?.trim() || "—",
+        lastName: p.nom || "—",
+        firstName: p.prenom || "—",
+        gender: p.genre || "—",
+        category: p.aliasCategorie || "—",
+        signature: "",
+      };
+      return columns.map(({ dataKey }) => cells[dataKey]);
+    }),
     margin: { top: PDF_TABLE_TOP_MARGIN, left: MARGIN_X, right: MARGIN_X, bottom: PDF_FOOTER_MARGIN },
     styles: {
       fontSize: 9,
@@ -137,25 +174,15 @@ function drawParticipantsTable(
       minCellHeight: 7,
       valign: "middle",
     },
-    columnStyles: {
-      0: { cellWidth: 12, halign: "center" },
-      1: { cellWidth: 18, halign: "right" },
-      2: { cellWidth: 74, halign: "left" },
-      3: { cellWidth: 56, halign: "left" },
-      4: { cellWidth: 22, halign: "center" },
-      5: { cellWidth: 20, halign: "center" },
-      [SIGNATURE_COL]: { cellWidth: 64, halign: "left" },
-    },
+    columnStyles,
     didParseCell: (data) => {
-      if (data.section === "head" && data.column.index === 1) {
-        data.cell.styles.halign = "right";
-      }
-      if (data.section === "head" && (data.column.index === 4 || data.column.index === 5)) {
-        data.cell.styles.halign = "center";
+      const column = columns[data.column.index];
+      if (data.section === "head" && column && column.dataKey !== "checkbox") {
+        data.cell.styles.halign = column.halign;
       }
     },
     didDrawCell: (data) => {
-      if (data.column.index !== CHECKBOX_COL) return;
+      if (columns[data.column.index]?.dataKey !== "checkbox") return;
       if (data.section !== "head" && data.section !== "body") return;
       drawCheckbox(
         doc,

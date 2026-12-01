@@ -7,6 +7,7 @@ import type { ParticipantProjection } from "@/lib/type";
 import { ROLE_ADMIN, useAuth } from "@/lib/auth";
 import { ParticipantCreateForm } from "./ParticipantCreateForm";
 import { ParticipantDeleteModal } from "./ParticipantDeleteModal";
+import { ParticipantsExportMenu } from "./ParticipantsExportMenu";
 import { ParticipantListFilters } from "./ParticipantListFilters";
 import { ParticipantsTable } from "./ParticipantsTable";
 import {
@@ -20,7 +21,7 @@ import {
   useParticipantListSearch,
 } from "./useParticipantListSearch";
 import { Alert } from "@/components/ui/feedback";
-import { exportParticipantsPdf } from "./participantsPdf";
+import type { ParticipantExportCourse } from "./participantsPdf";
 import {
   nextParticipantSort,
   sortParticipants,
@@ -28,7 +29,6 @@ import {
   type ParticipantSortKey,
 } from "./participantTableSort";
 
-type UICourse = { id: number; label: string; distanceKm?: number };
 type UICategory = { id: number; alias: string };
 
 function scrollToParticipantForm() {
@@ -62,7 +62,8 @@ export function ParticipantsPage() {
     DEFAULT_STATUT_BY_SOURCE[defaultListSourceForRole(user?.role)]
   );
 
-  const [courses, setCourses] = useState<UICourse[]>([]);
+  const [courses, setCourses] = useState<ParticipantExportCourse[]>([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
   const [categories, setCategories] = useState<UICategory[]>([]);
   const [genres, setGenres] = useState<GenreOption[]>([]);
   const [statuts, setStatuts] = useState<StatutOption[]>([]);
@@ -112,6 +113,8 @@ export function ParticipantsPage() {
         setGenres(genreList);
       } catch {
         if (mounted) setListError("Impossible de charger les listes de filtres.");
+      } finally {
+        if (mounted) setCoursesLoading(false);
       }
     })();
     return () => {
@@ -187,14 +190,6 @@ export function ParticipantsPage() {
     }
   };
 
-  const exportPdf = () => {
-    exportParticipantsPdf(displayRows, {
-      title:
-        source === "INSCRIPTION" ? "Liste des inscriptions" : "Liste des participants",
-      filename: source === "INSCRIPTION" ? "inscriptions.pdf" : "participants.pdf",
-    });
-  };
-
   return (
     <section className="page-section">
       <div className="page-header">
@@ -207,15 +202,13 @@ export function ParticipantsPage() {
           </p>
         </div>
         <div className="page-actions">
-          <button
-            type="button"
-            onClick={exportPdf}
-            disabled={filteredRows.length === 0}
-            className="btn-secondary px-3 py-2 text-sm disabled:opacity-40"
-          >
-            <img src="/icons/pdf.svg" alt="" className="h-4 w-4" aria-hidden />
-            Exporter
-          </button>
+          <ParticipantsExportMenu
+            rows={displayRows}
+            courses={courses}
+            selectedCourseId={selectedCourseId}
+            source={source}
+            loading={loading || coursesLoading}
+          />
         </div>
       </div>
 
