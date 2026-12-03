@@ -94,6 +94,7 @@ export function isPathAllowedForRole(path: string, role: number | undefined): bo
       "/organisateur",
     ]);
     if (allowedExact.has(path)) return true;
+    if (path.startsWith("/dashboard/rapprochement/")) return true;
     if (path.startsWith("/participants/")) {
       if (path === "/participants/import" || path === "/participants/identity") {
         return false;

@@ -80,7 +80,7 @@ export function DossardsPage() {
   const canGenerate =
     courseId !== "" &&
     file != null &&
-    gen.preflight?.generable === true &&
+    gen.preflight?.generable !== false &&
     !busy;
 
   return (

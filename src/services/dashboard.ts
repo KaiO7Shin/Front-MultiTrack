@@ -8,6 +8,8 @@ import type {
   DashboardView,
   FollowUpRow,
   PopularityRow,
+  Rapprochement,
+  RapprochementDetail,
   TrackingRow,
 } from "@/pages/Dashboard/dashboardTypes";
 
@@ -93,5 +95,34 @@ export async function fetchDashboard(
     };
   } catch (err) {
     throw new Error(apiErrorMessage(err, "Impossible de charger le tableau de bord."));
+  }
+}
+
+export async function fetchRapprochement(signal: AbortSignal): Promise<Rapprochement> {
+  const fallback = "Impossible de charger le rapprochement financier.";
+  try {
+    const { data } = await api.get<RenderResponse<Rapprochement>>(API.dashboardRapprochement, { signal });
+    if (!data.data) throw new Error(fallback);
+    return data.data;
+  } catch (err) {
+    throw new Error(apiErrorMessage(err, fallback));
+  }
+}
+
+export async function fetchRapprochementDetail(
+  courseId: string,
+  moyenPaiement: string,
+  signal: AbortSignal,
+): Promise<RapprochementDetail> {
+  const fallback = "Impossible de charger le détail du rapprochement.";
+  try {
+    const { data } = await api.get<RenderResponse<RapprochementDetail>>(
+      `${API.dashboardRapprochement}/${encodeURIComponent(courseId)}`,
+      { params: { moyenPaiement }, signal },
+    );
+    if (!data.data) throw new Error(fallback);
+    return data.data;
+  } catch (err) {
+    throw new Error(apiErrorMessage(err, fallback));
   }
 }
