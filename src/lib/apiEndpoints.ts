@@ -80,6 +80,7 @@ export const API = {
   pointeurById: (id: number) => `/pointeur/${id}`,
 
   dashboard: "/dashboard",
+  dashboardRapprochement: "/dashboard/rapprochement",
 
   errorLogs: "/error-logs",
   errorLogById: (id: number) => `/error-logs/${id}`,

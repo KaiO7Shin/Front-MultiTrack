@@ -11,8 +11,8 @@ export function DossardPreflightPanel({ report }: { report: DossardPreflight }) 
           label="Type"
           value={
             report.duo
-              ? `${report.dossardsPrincipaux} nominatifs + ${report.dossardsBinome} binôme`
-              : "Dossards nominatifs"
+              ? `${report.dossardsPrincipaux} principaux + ${report.dossardsBinome} binôme`
+              : "Dossards principaux"
           }
         />
       </div>
@@ -51,7 +51,7 @@ export function DossardPreflightPanel({ report }: { report: DossardPreflight }) 
           {report.pages} dossard{report.pages > 1 ? "s" : ""} prêt
           {report.pages > 1 ? "s" : ""} à générer
           {report.duo
-            ? " (le second exemplaire d’une paire duo n’imprime que le code-barres et le numéro)."
+            ? " (deux exemplaires par participant sur cette course)."
             : "."}
         </Alert>
       )}

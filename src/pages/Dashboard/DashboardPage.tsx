@@ -8,6 +8,7 @@ import { CoursePopularityChart } from "./CoursePopularityChart";
 import { CourseTrackingChart } from "./CourseTrackingChart";
 import { FollowUpTable } from "./FollowUpTable";
 import { RegistrationsTrendChart } from "./RegistrationsTrendChart";
+import { RapprochementTable } from "./RapprochementTable";
 import { currentTrendMonth } from "./dashboardView";
 import {
   DEFAULT_DASHBOARD_FILTERS,
@@ -131,6 +132,7 @@ export const DashboardPage = () => {
           />
         </>
       )}
+      <RapprochementTable refreshTick={refreshTick} />
     </section>
   );
 };
