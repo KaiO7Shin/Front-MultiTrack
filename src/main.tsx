@@ -12,6 +12,7 @@ import "@fontsource/barlow-condensed/700.css";
 import "./index.css";
 
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
+import { RapprochementDetailPage } from "./pages/Dashboard/RapprochementDetailPage";
 import { CoursesList } from "./pages/Courses/CoursesList";
 import { CategoriesList } from "./pages/Categories/CategoriesList";
 import { CourseDetails } from "./pages/Courses/CourseDetails";
@@ -59,6 +60,14 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <RoleHomeRedirect /> },
       { path: "dashboard", element: <DashboardPage /> },
+      {
+        path: "dashboard/rapprochement/:courseId",
+        element: (
+          <RequireRole role={[ROLE_ORGANIZER, ROLE_ADMIN]}>
+            <RapprochementDetailPage />
+          </RequireRole>
+        ),
+      },
 
       { path: "courses", element: <CoursesList /> },
       { path: "categories", element: <CategoriesList /> },

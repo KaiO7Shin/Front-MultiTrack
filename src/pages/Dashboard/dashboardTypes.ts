@@ -118,3 +118,26 @@ export type DashboardView = {
   };
   followUp: FollowUpRow[];
 };
+
+export type Rapprochement = {
+  moyensPaiement: string[];
+  courses: {
+    courseId: number;
+    course: string;
+    tarif: number | null;
+    totaux: Record<string, { montant: number; nombreParticipants: number }>;
+  }[];
+};
+
+export type RapprochementDetail = {
+  course: string;
+  moyenPaiement: string;
+  inscriptions: {
+    id: number;
+    date: string;
+    nom: string;
+    prenom: string | null;
+    telephone: string;
+    reference: string;
+  }[];
+};
