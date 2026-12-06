@@ -25,3 +25,19 @@ export async function loadPublicResults(courseId: number, signal: AbortSignal) {
   }
   return payload.data;
 }
+
+export type AccountCourseResults = {
+  courseId: number;
+  courseLibelle: string;
+  lignes: ResultRow[];
+};
+
+export async function loadAccountResults(signal: AbortSignal) {
+  const payload = await apiRequest<RenderResponse<AccountCourseResults[]>>(
+    API.myResults, { signal, cache: "no-store" },
+  );
+  if (!Array.isArray(payload.data)) {
+    throw new Error(payload.message || "Impossible de charger vos résultats.");
+  }
+  return payload.data;
+}
