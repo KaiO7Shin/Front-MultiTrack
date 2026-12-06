@@ -105,17 +105,18 @@ export function podiumTables(
 
   const categoryTables = categories
     .filter((categorie) => !isHc(categorie.alias))
-    .map((categorie) => ({
-      title: `Catégorie ${categorie.alias}`,
+    .flatMap((categorie) => ["Femme", "Homme"].map((genre) => ({
+      title: `Catégorie ${categorie.alias} ${genre === "Femme" ? "femmes" : "hommes"}`,
       rows: rows
         .filter(
           (row) =>
             row.categorieId === categorie.id &&
+            row.genre.trim().toUpperCase() === genre.toUpperCase() &&
             row.cltCategorie != null &&
             row.cltCategorie <= PODIUM_SIZE
         )
         .sort((a, b) => (a.cltCategorie ?? 0) - (b.cltCategorie ?? 0)),
-    }));
+    })));
 
   return [scratch("Homme", "Scratch Homme"), scratch("Femme", "Scratch Femme"), ...categoryTables];
 }
