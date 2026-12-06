@@ -11,6 +11,7 @@ export const API = {
   login: "/api/auth/login",
   logout: "/api/auth/logout",
   me: "/api/me",
+  myResults: "/api/me/results",
   myRegistrations: "/api/me/registrations",
   myRegistration: (inscriptionId: string | number) => `/api/me/registrations/${inscriptionId}`,
   myRegistrationDocument: (
